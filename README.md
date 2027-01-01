@@ -1,5 +1,7 @@
 # ServiceNow Escalation System
 
+An enterprise-grade, cloud-native incident management platform powered by Agentic AI, LangChain, LangGraph, and RAG. Built with FastAPI, Next.js, PostgreSQL, Redis, Kafka, and GCP for intelligent incident analysis, automated workflows, and secure team collaboration.
+
 The application is a FastAPI microservice system. The API gateway preserves the
 public HTTP interface and forwards requests to independently deployable auth,
 users, incidents, escalation, and notifications services.
