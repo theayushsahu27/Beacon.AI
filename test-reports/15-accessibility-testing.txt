@@ -1,0 +1,3 @@
+Accessibility Testing
+Partial manual/browser accessibility check on the sign-in screen: accessible names resolve for Work email, Password, Sign in, and Create account; one level-1 heading and a named Beacon image are exposed; keyboard focus advances through primary controls.
+No axe/WCAG automated scan, screen-reader run, color-contrast measurement, reduced-motion check, or full-route keyboard audit was run. WCAG conformance is not claimed.

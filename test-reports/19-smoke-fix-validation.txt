@@ -1,0 +1,26 @@
+Smoke-Test Finding Remediation and Validation
+Date: 2026-12-07
+Result: PASS - both reported runtime issues are resolved and verified.
+
+Root cause:
+- The checked-in frontend already required eight characters during registration, and the API RegisterRequest schema already required eight.
+- Gateway source already attached WWW-Authenticate: Bearer to authentication 401 errors.
+- The running frontend and gateway containers were older images and did not reflect the current source.
+
+Changes:
+1. Added an HTTP-level gateway test in tests/test_gateway.py to assert that an unauthenticated GET /profiles returns 401 with WWW-Authenticate: Bearer.
+2. Rebuilt and recreated only the gateway and frontend using docker compose up -d --build --no-deps gateway frontend. No other services were restarted.
+
+Validation:
+- Frontend tests: 5 passed.
+- Frontend production build and TypeScript validation: passed during Docker image build.
+- Live gateway GET /profiles: HTTP 401 with WWW-Authenticate: Bearer.
+- TestClient against the rebuilt gateway image: HTTP 401 with WWW-Authenticate: Bearer.
+- Gateway OpenAPI registration schema: password minLength is 8.
+- Browser create-account password field: minLength is 8; a six-character value fails native browser validation.
+- Compose health: all 10 services healthy after the update.
+- No registration was submitted and no application data was changed.
+
+Test environment note:
+- Running pytest tests/test_gateway.py on the Windows host was blocked during collection because Application Control prevented SQLAlchemy's _collections_cy native extension from loading.
+- The gateway response behavior was instead exercised through TestClient inside the rebuilt Linux gateway container. The frontend test suite and production build completed successfully.

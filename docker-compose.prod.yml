@@ -1,0 +1,37 @@
+# Production/staging override for docker-compose.yml.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Removes host-published data-plane ports so PostgreSQL and Kafka are reachable
+# only on the private Compose network, and sets ENVIRONMENT=production.
+
+services:
+  gateway:
+    environment:
+      ENVIRONMENT: production
+
+  auth-service:
+    environment:
+      ENVIRONMENT: production
+
+  users-service:
+    environment:
+      ENVIRONMENT: production
+
+  incidents-service:
+    environment:
+      ENVIRONMENT: production
+
+  escalation-service:
+    environment:
+      ENVIRONMENT: production
+
+  notifications-service:
+    environment:
+      ENVIRONMENT: production
+
+  postgres:
+    ports: !reset []
+
+  kafka:
+    ports: !reset []

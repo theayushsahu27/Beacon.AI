@@ -1,0 +1,11 @@
+﻿Security Remediation Validation
+
+Backend tests: PASS - 47 passed, 2 deprecation warnings in the disposable Linux test container (Python 3.12). This includes test_login.py, test_rbac.py, test_gateway.py, test_schemas.py, test_security.py, test_sso.py, and test_password_change.py. Container SSO variables were unset for the settings-isolation test.
+Python syntax compilation: PASS for all changed Python source and tests.
+Frontend unit tests: PASS - 5 passed.
+Frontend lint: PASS - 0 errors; 4 existing Next.js <img> warnings.
+Frontend production build and TypeScript checks: PASS.
+Registration UI: PASS - guidance shown and minlength=8 verified in the browser.
+Runtime security checks: PASS - account/IP throttles, weak registration rejection, all four cross-scope 403 denials, pending-request state preservation, and Bearer challenge headers.
+
+A temporary 30-minute test JWT appeared in a local WebSocket error URL. User selected no secret rotation; it expires at 2026-12-07 19:52:38 +05:30. Test stack removed; existing user stack was left running and unchanged.

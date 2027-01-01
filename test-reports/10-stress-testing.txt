@@ -1,0 +1,4 @@
+Stress Testing
+Status: NOT RUN.
+No documented peak-capacity target, service-level objective, disposable backend/database, or recovery criteria are available. The API and dependencies are offline; applying an arbitrary stress load to an unverified local listener would not safely test system recovery.
+Next step: define approved load limits and run against an isolated disposable environment with monitoring and recovery checks.

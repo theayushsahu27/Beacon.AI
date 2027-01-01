@@ -1,0 +1,9 @@
+﻿System / E2E Testing
+
+PASS for the tested critical workflow in an isolated disposable Compose project built from the current workspace source. All services reached healthy status; the test stack used its own volumes and alternate host ports, leaving the existing Compose project untouched.
+
+Browser workflow: submitted a valid registration, bootstrapped the first test Super Admin, signed in, created a HIGH-severity incident for QA Team, opened its detail, claimed/acknowledged it, then resolved it. The dashboard reflected the incident, status transitions, and resolved count. This exercised frontend, gateway, auth/users/incidents/escalation services, PostgreSQL, Redis, and Kafka.
+
+Safe API/error checks and login/department-scope security probes also passed; see 03-api-testing.txt. The isolated test containers, named volumes, network, images, and temporary Compose override were removed. No test accounts or incidents remain in the test stack.
+
+UAT/stakeholder sign-off was not part of this automated E2E run. The user's existing Compose stack was left running on its prior image versions.

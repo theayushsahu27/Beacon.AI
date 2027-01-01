@@ -1,0 +1,21 @@
+Redis and Kafka Operational Check
+Date: 2026-12-07
+
+Redis configuration and verification
+- Added a generated URL-safe REDIS_PASSWORD to the local .env and synchronized REDIS_URL. The credential value is intentionally not recorded in this report.
+- The Redis password variable is documented in .env.example; docker compose config --quiet passed.
+- After explicit user approval, recreated only Redis, auth-service, and escalation-service. No other containers were restarted or rebuilt.
+- All 10 Compose containers reported healthy after the change.
+- Redis health check passed; an unauthenticated client on the Redis network received NOAUTH.
+- Auth-service and escalation-service each connected using their configured Redis URL and completed PING successfully.
+- Redis has no published host port; localhost:6379 is unreachable. The Redis private network contains only Redis, auth-service, and escalation-service.
+- No Redis keys were written or altered during verification.
+
+Kafka verification
+- Kafka container remained healthy.
+- Read-only topic listing succeeded and returned the expected application topics.
+- Read-only describe of incident-created succeeded: partition leader 1, replication factor 1, ISR 1.
+- No Kafka messages were produced or consumed during this check.
+
+Result
+Redis authentication and network isolation are active and verified in the local Compose stack. Kafka is reachable and responds to broker/topic metadata checks. Message production/consumption, failover, and replication durability were not tested. PostgreSQL/Kafka host port exposure remains a local-development configuration issue for production deployment.

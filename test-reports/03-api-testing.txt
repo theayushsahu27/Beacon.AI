@@ -1,0 +1,10 @@
+﻿API Testing
+
+PASS against the current source in a disposable Compose stack.
+- GET /health, /ready, /openapi.json, and /auth/sso/config returned HTTP 200; JSON health content type was present.
+- GET /incidents without or with an invalid token returned HTTP 401 with WWW-Authenticate: Bearer (gateway challenge header was fixed after this check found it missing).
+- UI registration with a valid strong password succeeded; an invalid weak password returned HTTP 422 without creating an account.
+- Login throttle: five failed attempts for an account returned 401, then 429; twenty failed attempts from one client IP returned 401, then 429 for the next account.
+- Cross-scope access-request rejection, profile/team assignment, escalation-policy creation, and on-call schedule creation each returned HTTP 403; rejected request remained PENDING.
+
+The isolated stack and its synthetic test data were removed after checks.

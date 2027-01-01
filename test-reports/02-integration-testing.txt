@@ -1,0 +1,7 @@
+﻿Integration Testing
+
+Windows-host integration collection initially failed because Windows Application Control blocked SQLAlchemy's _collections_cy extension. To validate the current code, the focused backend suite was copied into a disposable Linux Compose container and run with SSO environment overrides unset: 47 passed, 2 deprecation warnings.
+
+Live isolated-stack integration also passed: public UI registration and admin bootstrap emitted/consumed the user-registration event; an incident was created, acknowledged, and resolved across the UI/API/services; the dashboard reflected the state transitions. All test services reported healthy.
+
+The disposable database/network/containers were removed. The existing user Compose project was not restarted or modified.

@@ -1,0 +1,24 @@
+Platform Onboarding and Tour - Validation
+Date: 2026-12-07
+Result: PASS - implementation built, unit-tested, and deployed to the running frontend.
+
+Implemented:
+- A first-visit welcome card personalized to the signed-in role, with Start and Not now choices.
+- A seven-stop guided tour that navigates Overview, Incidents, Escalation policies, People & teams, Access & administration, and My profile.
+- Role-aware permission and scope guidance for SUPER_ADMIN, ADMIN, DEPARTMENT_HEAD, TEAM_MANAGER, TEAM_LEAD, ENGINEER, and AUDITOR.
+- Admin-specific access guidance; non-approvers are told where administration is restricted rather than sent to a protected page.
+- Coverage of team/department scope, escalation levels and timeouts, on-call schedules, built-in dashboard/personal activity reporting, and account security.
+- Clear disclosure that this version has no standalone Reports section.
+- Tour progress, Previous/Next, Skip, Escape-to-close, per-user/per-role local persistence, and a relaunch path through the existing response guide.
+
+Validation:
+- Frontend tests: 8 passed, 0 failed (including role/access-tour cases).
+- Production frontend build and TypeScript validation: passed.
+- ESLint: 0 errors; 4 existing image-optimization warnings.
+- Frontend root: HTTP 200 after deployment.
+- Compose health: all 10 services healthy.
+- Only the frontend container was rebuilt/recreated for this change; no application data was modified.
+
+Limitations and follow-up:
+- The shared browser was signed out, so the authenticated, interactive tour was not manually walked end-to-end. Role step content and route selection are covered by unit tests; the production build and live frontend health were verified.
+- The frontend image install reported one low and one critical dependency advisory. They were not audited or changed as part of this onboarding task.

@@ -1,0 +1,24 @@
+Smoke Testing - Active Compose Stack
+Date: 2026-12-07
+Environment: Existing local Docker Compose stack and shared browser at http://localhost:3000/
+Scope: Read-only availability, gateway readiness, unauthenticated access denial, and basic sign-in/registration UI rendering. No credentials were submitted, no API writes were made, and no services were restarted.
+
+Result: PASS WITH FINDINGS
+
+Checks performed:
+1. Docker Compose service health: 10/10 services reported healthy (frontend, gateway, auth-service, users-service, incidents-service, escalation-service, notifications-service, PostgreSQL, Redis, Kafka).
+2. Frontend GET /: HTTP 200; observed response time approximately 7 ms. Browser title and sign-in page rendered.
+3. Gateway GET /health: HTTP 200; response time approximately 3.5 ms.
+4. Gateway GET /ready: HTTP 200; response time approximately 3.9 ms.
+5. Gateway GET /openapi.json: HTTP 200.
+6. Unauthenticated GET /incidents and GET /profiles: HTTP 401 for both; protected requests were denied.
+7. Browser UI: Sign-in and create-account views opened and returned successfully. Required registration fields were displayed. No registration was submitted.
+8. Browser-only validation probe: a six-character password passed the registration input's native browser validation.
+
+Findings:
+- F1 - Registration password policy mismatch: the frontend accepts six-character passwords, while the API RegisterRequest in app/schemas.py requires at least eight characters. Users can pass browser validation and then receive an API rejection for 6-7 character passwords. Align the frontend minimum with the API, rebuild the frontend, and retest.
+- F2 - Missing authentication challenge header: the unauthenticated GET /profiles response returned HTTP 401 but did not include WWW-Authenticate. Add the expected bearer challenge in the gateway response, rebuild the gateway, and retest.
+
+Limitations:
+- This is a smoke test, not a full end-to-end test. Registration, login, incident creation, and message production/consumption were not exercised.
+- Container health and static health/readiness endpoints do not establish production resilience, security, or workload capacity.

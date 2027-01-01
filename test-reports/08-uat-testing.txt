@@ -1,0 +1,4 @@
+User Acceptance Testing (UAT)
+Status: NOT RUN.
+UAT requires designated stakeholders or real end-users to validate agreed business acceptance criteria and provide sign-off. No stakeholders, acceptance-test cases, or authorized sign-off are available in this session.
+Next step: execute these scenarios with the product owner and representative end-users in an isolated test environment; record acceptance/rejection and sign-off.

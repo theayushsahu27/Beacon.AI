@@ -1,0 +1,50 @@
+﻿ServiceNow Escalation System - Test Run Summary
+Date: 2026-12-07
+Execution order: unit, integration, API, system/E2E, smoke, sanity, regression, UAT, performance/load, stress, security, compatibility, responsive/UI, usability, accessibility.
+
+1. Unit: PASS - 17 backend schema/security tests and 5 frontend tests passed; the complete backend suite later passed in the isolated Linux container.
+2. Integration: PASS - 47 backend tests passed in Linux; isolated multi-service incident workflow passed. Windows-host test collection is blocked by its SQLAlchemy extension policy.
+3. API: PASS - health/readiness/OpenAPI, error/status/header handling, registration validation, login throttling, and cross-department scope checks passed in the isolated stack.
+4. System/E2E: PASS - registration, first-admin bootstrap, sign-in, incident report, acknowledge, and resolve completed via browser against current source.
+5. Smoke: PASS - frontend production build and service health checks passed.
+6. Sanity: PASS - 3 SSO configuration tests passed; included in backend suite.
+7. Regression: PASS - 47 backend tests and 5 frontend tests passed; frontend build/type checks passed. Lint had 0 errors and 4 existing warnings.
+8. UAT: NOT RUN - no stakeholder sign-off.
+9. Performance/load: PARTIAL - 5 single-user frontend reloads; observed p95 63 ms; API/load profile not measured.
+10. Stress: NOT RUN - no approved peak limits or recovery criteria.
+11. Security: PASS - four reported findings fixed and live denial/throttle paths verified; see 11-security-testing.txt.
+12. Compatibility: PARTIAL - integrated Chromium/Windows only.
+13. Responsive/UI: PARTIAL - sign-in page tested at 375, 768, and 1440 px; no horizontal overflow.
+14. Usability: PARTIAL - heuristic sign-in review; no user study.
+15. Accessibility: PARTIAL - basic roles/names/keyboard checks; no full WCAG/contrast/screen-reader audit.
+
+The disposable E2E stack, its volumes/network/images, and temporary override were removed. The existing user Compose stack remains running and was not restarted. A short-lived test JWT was allowed to expire at 2026-12-07 19:52:38 +05:30, per user choice.
+
+Addendum - 2026-12-07 production-readiness follow-up
+- Read-only audit identified three HIGH issues. After user selection, source fixes were applied for Redis authentication/isolation and department/team profile and scope authorization. Full backend suite: 56 passed, 2 deprecation warnings.
+- Redis password was added to local .env without recording its value. With user approval, only Redis, auth-service, and escalation-service were recreated; Redis unauthenticated access now returns NOAUTH, authorized service PING succeeds, and host port 6379 is closed.
+- Kafka remained healthy; topic listing and incident-created topic metadata checks succeeded. No messages were produced.
+- Current frontend/gateway/application images were not rebuilt, so the profile/scope source fixes and previously tested frontend/gateway fixes are not all active in the running stack.
+- Production decision remains NOT READY FOR PRODUCTION. See the production-readiness and security audit reports in the project root.
+
+Addendum - 2026-12-07 active-stack smoke retest
+- 10/10 Compose services reported healthy. Frontend, gateway health/readiness, and OpenAPI returned HTTP 200; unauthenticated /incidents and /profiles returned HTTP 401.
+- Browser sign-in and create-account views rendered and switched successfully. No data was submitted.
+- Findings: registration browser validation accepts six characters while the API requires eight; the unauthenticated /profiles response omitted WWW-Authenticate.
+- Outcome: PASS WITH FINDINGS. Evidence and limits are documented in 18-smoke-testing.txt.
+
+Addendum - 2026-12-07 smoke finding remediation
+- Rebuilt and recreated only the frontend and gateway; source already specified an eight-character signup minimum and Bearer challenge header, but the running images were stale.
+- Retest confirmed the browser enforces eight characters, the gateway returns 401 with WWW-Authenticate: Bearer, and all 10 services are healthy. Frontend tests: 5 passed; production build and TypeScript validation passed.
+- The Windows-host gateway pytest collection remains blocked by Application Control; equivalent response-level TestClient validation passed inside the rebuilt gateway container. See 19-smoke-fix-validation.txt.
+
+Addendum - 2026-12-07 platform onboarding
+- Added a role-aware first-visit prompt and seven-stop route-aware tour, with per-user/role persistence and a relaunch from the response guide. Tour copy explains role/data scope, incidents, policies, teams, schedules, access administration, dashboard insights, and profile activity; it does not invent a separate Reports page.
+- Frontend tests: 8 passed; production build/TypeScript passed; lint had 0 errors and 4 image-optimization warnings. Frontend deployed and returned HTTP 200; all 10 services were healthy.
+- Interactive authenticated tour walkthrough was not performed because the shared browser was signed out. See 20-onboarding-validation.txt.
+
+Addendum - 2026-12-07 user deletion feature
+- Added admin-only single/bulk account deletion with self-deletion and last-admin safeguards, operational-assignment blockers, refresh-token revocation, audit/outbox events, and asynchronous profile cleanup. See 21-user-deletion-validation.txt.
+- Full backend suite: 65 passed; focused deletion/schema/RBAC suite: 48 passed. Frontend tests: 8 passed; production build and TypeScript validation passed; lint had 0 errors and 4 existing warnings.
+- Rebuilt and recreated auth-service, users-service, and frontend. All 10 Compose services reported healthy. Safe runtime probes confirmed admin route behavior (404 for a nonexistent ID), non-admin denial (403), and unauthenticated challenge behavior (401 with WWW-Authenticate: Bearer). No account data was deleted.
+- Kafka user-deleted topic was present. An authenticated browser walkthrough was not performed. Refresh tokens are revoked immediately; already-issued stateless access tokens remain usable until configured expiry.

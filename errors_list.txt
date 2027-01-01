@@ -1,0 +1,516 @@
+# Client-Side (Frontend) Errors
+   1) Input Validation Errors
+       - Required field missing
+       - Invalid email format
+       - Invalid phone number
+       - Password too weak
+       - Invalid date format
+   2) Form Submission Errors
+       - Form validation failed
+       - Duplicate submission detected
+       - Session expired
+       - CSRF token missing/invalid
+   3) Browser Errors
+       - JavaScript runtime exception
+       - Unsupported browser feature
+       - Local storage unavailable
+       - Cookies disabled  
+   4) UI/UX Warnings
+       - Unsaved changes warning
+       - Network connection lost
+       - Slow internet connection
+       - Large upload warning
+       - Incomplete profile warning   
+
+#  API Errors
+   1) HTTP Status Errors
+      - 400 Bad Request
+      - 401 Unauthorized
+      - 403 Forbidden
+      - 404 Not Found
+      - 405 Method Not Allowed
+      - 408 Request Timeout
+      - 409 Conflict
+      - 413 Payload Too Large
+      - 415 Unsupported Media Type
+      - 422 Validation Error
+      - 429 Too Many Requests
+      - 500 Internal Server Error
+      - 502 Bad Gateway
+      - 503 Service Unavailable 
+      - 504 Gateway Timeout
+   2) API Response Warnings
+      - Deprecated API version
+      - Partial response returned
+      - Near rate-limit threshold
+      - Missing optional fields
+#  Authentication & Authorization Errors
+   1) Authentication
+      - Invalid username/password
+      - Invalid token
+      - Expired token
+      - Missing token
+      - Account locked
+      - Account disabled
+      - Email not verified
+      - Multi-factor authentication failed
+   2)Authorization
+      - Insufficient permissions
+      - Role access denied
+      - Resource ownership violation
+    
+# Network Errors
+      - No internet connection
+      - DNS lookup failure
+      - SSL certificate error
+      - Request timeout
+      - Connection reset
+      - Network unreachable
+      - WebSocket disconnected
+# Security-Related Errors
+   1) Validation & Security
+      - SQL injection attempt detected
+      - XSS attack detected
+      - CSRF attack detected
+      - Invalid request signature
+      - Suspicious activity detected
+      - Brute force threshold exceeded
+   2) Security Warnings
+      - Weak password
+      - Password expiring soon
+      - Login from new device
+      - Multiple failed login attempts
+
+
+[
+  {
+    "errorCode": "USER_NOT_FOUND",
+    "technicalError": "User record not found",
+    "userMessage": "We couldn't find an account with those details."
+  },
+  {
+    "errorCode": "INVALID_CREDENTIALS",
+    "technicalError": "Authentication failed",
+    "userMessage": "The email or password you entered is incorrect."
+  },
+  {
+    "errorCode": "ACCOUNT_LOCKED",
+    "technicalError": "Account locked",
+    "userMessage": "Your account has been temporarily locked due to multiple failed login attempts."
+  },
+  {
+    "errorCode": "SESSION_EXPIRED",
+    "technicalError": "JWT token expired",
+    "userMessage": "Your session has expired. Please sign in again."
+  },
+  {
+    "errorCode": "ACCESS_DENIED",
+    "technicalError": "Unauthorized access",
+    "userMessage": "You don't have permission to access this page."
+  },
+  {
+    "errorCode": "RESOURCE_NOT_FOUND",
+    "technicalError": "Database record missing",
+    "userMessage": "The requested item could not be found."
+  },
+  {
+    "errorCode": "DUPLICATE_RECORD",
+    "technicalError": "Unique constraint violation",
+    "userMessage": "This record already exists."
+  },
+  {
+    "errorCode": "VALIDATION_ERROR",
+    "technicalError": "Input validation failed",
+    "userMessage": "Please check the highlighted fields and try again."
+  },
+  {
+    "errorCode": "INVALID_FILE_TYPE",
+    "technicalError": "Unsupported file type",
+    "userMessage": "This file type is not supported."
+  },
+  {
+    "errorCode": "NETWORK_ERROR",
+    "technicalError": "Connection failure",
+    "userMessage": "Unable to connect. Please check your internet connection."
+  },
+  {
+    "errorCode": "REQUEST_TIMEOUT",
+    "technicalError": "API timeout",
+    "userMessage": "The request is taking longer than expected. Please try again."
+  },
+  {
+    "errorCode": "RATE_LIMIT_EXCEEDED",
+    "technicalError": "Too many requests",
+    "userMessage": "You're making requests too quickly. Please wait a moment and try again."
+  },
+  {
+    "errorCode": "SERVER_ERROR",
+    "technicalError": "Internal server error",
+    "userMessage": "Something went wrong on our side. Please try again later."
+  },
+  {
+    "errorCode": "SERVICE_UNAVAILABLE",
+    "technicalError": "External service unavailable",
+    "userMessage": "This service is temporarily unavailable. Please try again later."
+  },
+  {
+    "errorCode": "DATABASE_ERROR",
+    "technicalError": "Database failure",
+    "userMessage": "We are experiencing technical difficulties. Please try again shortly."
+  },
+  {
+    "errorCode": "PASSWORD_WEAK",
+    "technicalError": "Password validation failed",
+    "userMessage": "Please choose a stronger password."
+  },
+  {
+    "errorCode": "PASSWORD_MISMATCH",
+    "technicalError": "Password confirmation mismatch",
+    "userMessage": "Passwords do not match. Please try again."
+  },
+  {
+    "errorCode": "CSRF_VALIDATION_FAILED",
+    "technicalError": "Invalid CSRF token",
+    "userMessage": "Your session information is invalid. Please refresh the page and try again."
+  },
+  {
+    "errorCode": "MAINTENANCE_MODE",
+    "technicalError": "Application maintenance",
+    "userMessage": "We're currently performing maintenance. We'll be back shortly."
+  }
+]
+
+
+[
+  {
+    "warningCode": "UNSAVED_CHANGES",
+    "userMessage": "You have unsaved changes. Are you sure you want to leave?"
+  },
+  {
+    "warningCode": "SLOW_NETWORK",
+    "userMessage": "Your connection appears slow. Some actions may take longer than usual."
+  },
+  {
+    "warningCode": "FILE_UPLOAD_IN_PROGRESS",
+    "userMessage": "Upload in progress. Please do not close this page."
+  },
+  {
+    "warningCode": "PASSWORD_EXPIRING",
+    "userMessage": "Your password will expire soon. Please update it."
+  },
+  {
+    "warningCode": "STORAGE_NEAR_LIMIT",
+    "userMessage": "You're nearing your storage limit. Consider freeing up space."
+  },
+  {
+    "warningCode": "HIGH_TRAFFIC",
+    "userMessage": "We're experiencing high traffic. Response times may be slower than usual."
+  },
+  {
+    "warningCode": "DEPRECATED_FEATURE",
+    "userMessage": "This feature will be retired soon. Please switch to the newer version."
+  },
+  {
+    "warningCode": "OFFLINE_MODE",
+    "userMessage": "You're offline. Some features may not be available."
+  },
+  {
+    "warningCode": "DRAFT_EXISTS",
+    "userMessage": "An unsaved draft was found. Would you like to restore it?"
+  },
+  {
+    "warningCode": "PARTIAL_DATA",
+    "userMessage": "Some data could not be loaded. Please refresh the page."
+  }
+]
+
+
+
+{
+  "catalogStructure": {
+    "fields": [
+      {
+        "name": "errorCode",
+        "description": "Unique identifier"
+      },
+      {
+        "name": "category",
+        "description": "Auth, Validation, Network, System, etc."
+      },
+      {
+        "name": "severity",
+        "description": "Critical, Error, Warning, Info"
+      },
+      {
+        "name": "userMessage",
+        "description": "Message shown to end user"
+      },
+      {
+        "name": "recoveryAction",
+        "description": "What user should do"
+      },
+      {
+        "name": "logMessage",
+        "description": "Technical message for developers"
+      },
+      {
+        "name": "httpStatus",
+        "description": "API response status"
+      },
+      {
+        "name": "retryable",
+        "description": "Yes/No"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "errorCode": "AUTH-001",
+      "category": "Authentication",
+      "severity": "Error",
+      "userMessage": "Invalid email or password. Please try again.",
+      "recoveryAction": "Re-enter credentials",
+      "logMessage": "Authentication failed: Invalid credentials",
+      "httpStatus": 401,
+      "retryable": true
+    },
+    {
+      "errorCode": "AUTH-002",
+      "category": "Authentication",
+      "severity": "Error",
+      "userMessage": "Your session has expired. Please sign in again.",
+      "recoveryAction": "Redirect to Login",
+      "logMessage": "JWT token expired",
+      "httpStatus": 401,
+      "retryable": true
+    },
+    {
+      "errorCode": "AUTH-003",
+      "category": "Authorization",
+      "severity": "Error",
+      "userMessage": "You don't have permission to perform this action.",
+      "recoveryAction": "Contact administrator",
+      "logMessage": "RBAC access denied",
+      "httpStatus": 403,
+      "retryable": false
+    },
+    {
+      "errorCode": "VAL-001",
+      "category": "Validation",
+      "severity": "Error",
+      "userMessage": "This field is required.",
+      "recoveryAction": "Enter a value",
+      "logMessage": "Required field missing",
+      "httpStatus": 400,
+      "retryable": true
+    },
+    {
+      "errorCode": "VAL-002",
+      "category": "Validation",
+      "severity": "Error",
+      "userMessage": "Please enter a valid email address.",
+      "recoveryAction": "Correct email format",
+      "logMessage": "Invalid email format",
+      "httpStatus": 400,
+      "retryable": true
+    },
+    {
+      "errorCode": "VAL-003",
+      "category": "Validation",
+      "severity": "Error",
+      "userMessage": "Password must be at least 8 characters and include a number and special character.",
+      "recoveryAction": "Update password",
+      "logMessage": "Password policy violation",
+      "httpStatus": 400,
+      "retryable": true
+    },
+    {
+      "errorCode": "RES-001",
+      "category": "Resource",
+      "severity": "Error",
+      "userMessage": "We couldn't find the requested item.",
+      "recoveryAction": "Refresh or search again",
+      "logMessage": "Resource not found",
+      "httpStatus": 404,
+      "retryable": false
+    },
+    {
+      "errorCode": "RES-002",
+      "category": "Resource",
+      "severity": "Error",
+      "userMessage": "This record already exists.",
+      "recoveryAction": "Update existing record",
+      "logMessage": "Duplicate record detected",
+      "httpStatus": 409,
+      "retryable": false
+    },
+    {
+      "errorCode": "NET-001",
+      "category": "Network",
+      "severity": "Error",
+      "userMessage": "Unable to connect. Please check your internet connection.",
+      "recoveryAction": "Verify connectivity",
+      "logMessage": "Network request failed",
+      "httpStatus": null,
+      "retryable": true
+    },
+    {
+      "errorCode": "NET-002",
+      "category": "API",
+      "severity": "Error",
+      "userMessage": "The request timed out. Please try again.",
+      "recoveryAction": "Retry request",
+      "logMessage": "API timeout",
+      "httpStatus": 408,
+      "retryable": true
+    },
+    {
+      "errorCode": "NET-003",
+      "category": "API",
+      "severity": "Warning",
+      "userMessage": "You're making requests too quickly. Please wait a moment.",
+      "recoveryAction": "Retry after delay",
+      "logMessage": "Rate limit exceeded",
+      "httpStatus": 429,
+      "retryable": true
+    },
+    {
+      "errorCode": "FILE-001",
+      "category": "File Upload",
+      "severity": "Error",
+      "userMessage": "The selected file is too large.",
+      "recoveryAction": "Upload smaller file",
+      "logMessage": "File size limit exceeded",
+      "httpStatus": 413,
+      "retryable": true
+    },
+    {
+      "errorCode": "FILE-002",
+      "category": "File Upload",
+      "severity": "Error",
+      "userMessage": "This file type is not supported.",
+      "recoveryAction": "Upload supported format",
+      "logMessage": "Unsupported file type",
+      "httpStatus": 415,
+      "retryable": true
+    },
+    {
+      "errorCode": "SYS-001",
+      "category": "System",
+      "severity": "Critical",
+      "userMessage": "Something went wrong. Please try again in a few minutes.",
+      "recoveryAction": "Retry later",
+      "logMessage": "Internal server error",
+      "httpStatus": 500,
+      "retryable": true
+    },
+    {
+      "errorCode": "SYS-002",
+      "category": "System",
+      "severity": "Critical",
+      "userMessage": "This service is temporarily unavailable.",
+      "recoveryAction": "Retry later",
+      "logMessage": "Service unavailable",
+      "httpStatus": 503,
+      "retryable": true
+    },
+    {
+      "errorCode": "BUS-001",
+      "category": "Business Rule",
+      "severity": "Error",
+      "userMessage": "This action cannot be completed because the item is already processed.",
+      "recoveryAction": "Review item status",
+      "logMessage": "Invalid state transition",
+      "httpStatus": 422,
+      "retryable": false
+    },
+    {
+      "errorCode": "BUS-002",
+      "category": "Business Rule",
+      "severity": "Error",
+      "userMessage": "Maximum limit reached for this operation.",
+      "recoveryAction": "Remove existing items or contact support",
+      "logMessage": "Business limit exceeded",
+      "httpStatus": 422,
+      "retryable": false
+    }
+  ],
+  "warnings": [
+    {
+      "warningCode": "WARN-001",
+      "name": "Unsaved Changes",
+      "severity": "Warning",
+      "userMessage": "You have unsaved changes. Are you sure you want to leave this page?",
+      "action": "Stay / Leave"
+    },
+    {
+      "warningCode": "WARN-002",
+      "name": "Slow Network",
+      "severity": "Warning",
+      "userMessage": "Your connection appears slow. Some actions may take longer than usual.",
+      "action": "Continue"
+    },
+    {
+      "warningCode": "WARN-003",
+      "name": "Maintenance Window",
+      "severity": "Warning",
+      "userMessage": "Scheduled maintenance is planned soon. Some services may be temporarily unavailable.",
+      "action": "Dismiss"
+    },
+    {
+      "warningCode": "WARN-004",
+      "name": "Draft Available",
+      "severity": "Info",
+      "userMessage": "An unsaved draft was found. Would you like to restore it?",
+      "action": "Restore / Discard"
+    }
+  ],
+  "uiDisplayStandards": {
+    "Critical": {
+      "color": "Red",
+      "icon": "❌",
+      "placement": "Modal"
+    },
+    "Error": {
+      "color": "Red",
+      "icon": "⚠️",
+      "placement": "Toast / Inline"
+    },
+    "Warning": {
+      "color": "Yellow",
+      "icon": "⚠️",
+      "placement": "Banner"
+    },
+    "Info": {
+      "color": "Blue",
+      "icon": "ℹ️",
+      "placement": "Toast / Banner"
+    },
+    "Success": {
+      "color": "Green",
+      "icon": "✅",
+      "placement": "Toast"
+    }
+  }
+}
+
+
+# enterprise application, I'd recommend extending this schema with additional fields such as:
+
+JSON
+{
+"code": "AUTH-002",
+"category": "Authentication",
+"severity": "Error",
+"title": "Session Expired",
+"description": "User authentication token has expired",
+"userMessage": "Your session has expired. Please sign in again.",
+"recoveryAction": "Redirect to Login",
+"httpStatus": 401,
+"retryable": true,
+"showToast": true,
+"showModal": false,
+"trackMetric": true,
+"supportCode": "AUTH_002",
+"logMessage": "JWT token expired"
+}

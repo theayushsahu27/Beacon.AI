@@ -1,0 +1,13 @@
+﻿Security Testing
+Static, read-only review found four medium-severity findings, all addressed in current source. Runtime denial paths and login protections were verified in the disposable stack; tests were also added in the repository.
+
+| # | Severity | File | Lines | Vulnerability | Confidence |
+|---|----------|------|-------|---------------|------------|
+| 1 | 🟡 MEDIUM | app/api.py | 382 | Access-request rejection lacked team/department scope validation. | 10/10 |
+| 2 | 🟡 MEDIUM | app/api.py | 882 | Department-head profile creation lacked department/team membership scope checks. | 9/10 |
+| 3 | 🟡 MEDIUM | app/api.py | 1335, 1449 | Department heads could create policies and on-call schedules for teams outside their department. | 9/10 |
+| 4 | 🟡 MEDIUM | app/api.py | 565 | Login lacked throttling and registration accepted weak six-character passwords. | 9/10 |
+
+Fixes: scope guards now protect reject/profile/policy/on-call operations; login is throttled per account and gateway-stamped client IP; registration requires 8+ characters with uppercase, lowercase, number, and symbol. API unauthorized responses also now include WWW-Authenticate: Bearer.
+
+A temporary 30-minute test JWT appeared in a local browser WebSocket error URL during E2E. User chose to leave services untouched and let it expire at 2026-12-07 19:52:38 +05:30. No token value is recorded here; the isolated E2E stack has been removed.

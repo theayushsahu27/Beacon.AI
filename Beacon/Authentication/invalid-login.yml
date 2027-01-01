@@ -1,0 +1,24 @@
+info:
+  name: Invalid login returns unauthorized
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8000/auth/login
+  body:
+    type: json
+    data: |-
+      {
+        "email": "bruno-invalid-user@example.com",
+        "password": "not-a-valid-password"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("invalid credentials return an actionable 401", function() {
+          expect(res.status).to.equal(401);
+          expect(res.body.detail).to.equal("Invalid email or password");
+        });

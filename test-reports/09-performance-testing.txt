@@ -1,0 +1,4 @@
+Performance / Load Testing
+Partial frontend-only measurement on the local production build at http://127.0.0.1:3100; backend/API unavailable. Five serial DOMContentLoaded reloads all returned HTTP 200: 53, 55, 63, 39, 39 ms; observed p95 = 63 ms (n=5, single user).
+This is a local smoke-level timing, not a representative load/performance test. No target traffic profile, concurrency, or SLA was provided; API/database performance remains unmeasured.
+Observed issue: browser reports the SSO config request to localhost:8000 failed, as expected while API is offline.

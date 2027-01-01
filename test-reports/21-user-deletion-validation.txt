@@ -1,0 +1,27 @@
+User Deletion Feature - Validation
+Date: 2026-12-07
+Result: PASS - implemented, validated, and deployed with limitations documented.
+
+Implemented:
+- Added DELETE /auth/users for SUPER_ADMIN and ADMIN roles, accepting one or more distinct user IDs.
+- Prevented self-deletion, deletion of the last platform administrator, and deletion of users assigned to escalation policies, active on-call shifts, or unresolved incidents.
+- Revoked refresh tokens and recorded USER_DELETED audit events and user-deleted outbox events as part of the auth database transaction.
+- Added asynchronous directory-profile cleanup in the users service. Delayed registration events check that the auth account still exists before creating a profile.
+- Added admin-only individual and select-all controls, self-selection prevention, and a destructive-action confirmation dialog in Active users.
+
+Validation:
+- Full backend regression suite: 65 passed, 0 failed. Two upstream deprecation warnings were reported.
+- Focused backend deletion, schema, and RBAC tests: 48 passed, 0 failed.
+- Frontend tests: 8 passed, 0 failed.
+- Frontend production build and TypeScript validation: passed.
+- ESLint: 0 errors; 4 existing image-optimization warnings.
+- Runtime authorization probes through the gateway: a synthetic SUPER_ADMIN request for a nonexistent ID returned 404 without changing data; a synthetic ENGINEER request returned 403.
+- Unauthenticated /auth/users returned HTTP 401 with WWW-Authenticate: Bearer.
+- Frontend and gateway health checks returned HTTP 200. auth-service, users-service, and frontend were recreated; all 10 Compose services reported healthy.
+- Kafka topic user-deleted was present after the users-service restart.
+- No real account was deleted or application data modified during validation.
+
+Limitations:
+- An authenticated browser walkthrough of the selection and confirmation UI was not performed because no authenticated test user/browser session was available.
+- Existing access JWTs are stateless and remain valid until their configured expiry. Refresh tokens are revoked immediately; immediate access-token invalidation was not added.
+- Directory profile deletion is asynchronous and depends on Kafka event processing.

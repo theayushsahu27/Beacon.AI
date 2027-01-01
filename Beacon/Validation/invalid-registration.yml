@@ -1,0 +1,20 @@
+info:
+  name: Invalid registration is rejected
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8000/auth/register
+  body:
+    type: json
+    data: "{}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("registration validation rejects a missing email and password", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.detail).to.be.an("array").that.is.not.empty;
+        });

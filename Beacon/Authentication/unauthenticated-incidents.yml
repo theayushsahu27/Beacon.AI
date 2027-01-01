@@ -1,0 +1,17 @@
+info:
+  name: Protected incidents require authentication
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:8000/incidents
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("protected routes reject missing bearer tokens", function() {
+          expect(res.status).to.equal(401);
+          expect(res.body.detail).to.equal("Bearer token required");
+        });
