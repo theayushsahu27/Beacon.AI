@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     database_schema: str = "public"
     redis_url: str = "redis://localhost:6379/0"
     kafka_bootstrap_servers: str = "localhost:9092"
+    auth_service_url: str = "http://auth-service:8000"
+    users_service_url: str = "http://users-service:8000"
+    incidents_service_url: str = "http://incidents-service:8000"
+    escalation_service_url: str = "http://escalation-service:8000"
+    notifications_service_url: str = "http://notifications-service:8000"
+    notifications_ws_url: str = "ws://notifications-service:8000"
     cors_origins: list[str] = ["http://localhost:3000"]
     jwt_secret: str = Field(
         default_factory=lambda: secrets.token_urlsafe(32),

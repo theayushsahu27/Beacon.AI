@@ -237,17 +237,22 @@ async def _handle_incident_assigned(payload: dict, session_factory) -> None:
         await session.commit()
 
 
+MAX_EVENT_RETRIES = 5
+
+
 async def consume_events(
     consumer: AIOKafkaConsumer,
     redis,
     manager,
     session_factory,
 ) -> None:
+    import json
+
     async for message in consumer:
+        topic_partition = TopicPartition(message.topic, message.partition)
+        attempt = 0
         while True:
             try:
-                import json
-
                 payload = json.loads(message.value.decode("utf-8"))
                 if message.topic == "incident-created":
                     await _handle_incident_created(payload, redis, session_factory)
@@ -268,7 +273,6 @@ async def consume_events(
                         await _handle_assignment_notification(payload, manager)
                     else:
                         await _handle_incident_assigned(payload, session_factory)
-                topic_partition = TopicPartition(message.topic, message.partition)
                 await consumer.commit(
                     {
                         topic_partition: OffsetAndMetadata(
@@ -280,12 +284,48 @@ async def consume_events(
                 break
             except asyncio.CancelledError:
                 raise
-            except Exception:
+            except (json.JSONDecodeError, UnicodeDecodeError, KeyError, ValueError):
                 logger.exception(
-                    "Failed to process Kafka event from %s; the message will be retried",
+                    "Poison-pill Kafka event on %s offset %s; skipping to unblock partition",
                     message.topic,
+                    message.offset,
                 )
-                await asyncio.sleep(settings.event_poll_seconds)
+                await consumer.commit(
+                    {
+                        topic_partition: OffsetAndMetadata(
+                            message.offset + 1,
+                            "",
+                        )
+                    }
+                )
+                break
+            except Exception:
+                attempt += 1
+                if attempt >= MAX_EVENT_RETRIES:
+                    logger.exception(
+                        "Kafka event on %s offset %s failed after %d attempts; committing offset to avoid partition deadlock",
+                        message.topic,
+                        message.offset,
+                        MAX_EVENT_RETRIES,
+                    )
+                    await consumer.commit(
+                        {
+                            topic_partition: OffsetAndMetadata(
+                                message.offset + 1,
+                                "",
+                            )
+                        }
+                    )
+                    break
+                backoff = min(2**attempt, 30)
+                logger.exception(
+                    "Failed to process Kafka event from %s (attempt %d/%d); retrying in %ds",
+                    message.topic,
+                    attempt,
+                    MAX_EVENT_RETRIES,
+                    backoff,
+                )
+                await asyncio.sleep(backoff)
 
 
 async def process_expired_timers(redis, session_factory) -> None:

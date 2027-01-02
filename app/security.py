@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import uuid4
 
 import jwt
 from jwt import InvalidTokenError as JWTError
@@ -35,11 +36,14 @@ def create_token(
     department: str | None = None,
     team_name: str | None = None,
 ) -> str:
-    expires_at = datetime.now(UTC) + expires_delta
+    now = datetime.now(UTC)
+    expires_at = now + expires_delta
     claims: dict[str, Any] = {
         "sub": subject,
         "role": role,
         "type": token_type,
+        "iat": int(now.timestamp()),
+        "jti": str(uuid4()),
         "exp": expires_at,
     }
     if department:

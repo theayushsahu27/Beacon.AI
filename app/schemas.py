@@ -211,17 +211,24 @@ class RegistrationResponse(MessageResponse):
 class CreateTeamRequest(ApiModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     description: str | None = None
+    department: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
+    ] | None = None
 
 
 class UpdateTeamRequest(ApiModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     description: str | None = None
+    department: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
+    ] | None = None
 
 
 class TeamResponse(ApiModel):
     id: int
     name: str
     description: str | None
+    department: str | None = None
     created_at: datetime
 
 

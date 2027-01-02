@@ -57,9 +57,18 @@ HOP_BY_HOP_HEADERS = {
 
 
 def service_url(path: str) -> str:
-    for prefix, service in SERVICE_PREFIXES:
+    routes = (
+        ("/auth", settings.auth_service_url),
+        ("/teams", settings.users_service_url),
+        ("/profiles", settings.users_service_url),
+        ("/workspace", settings.users_service_url),
+        ("/incidents", settings.incidents_service_url),
+        ("/escalation-policies", settings.escalation_service_url),
+        ("/on-call", settings.escalation_service_url),
+    )
+    for prefix, base_url in routes:
         if path == prefix or path.startswith(f"{prefix}/"):
-            return f"http://{service}:8000"
+            return base_url.rstrip("/")
     raise HTTPException(status_code=404, detail="Route not found")
 
 
@@ -212,7 +221,12 @@ async def aggregate_audit_events(
     limit: int = Query(default=100, ge=1, le=500),
 ) -> list[dict]:
     authenticate(request.headers, "/audit")
-    services = ("auth-service", "users-service", "incidents-service", "escalation-service")
+    services = (
+        ("auth", settings.auth_service_url.rstrip("/")),
+        ("users", settings.users_service_url.rstrip("/")),
+        ("incidents", settings.incidents_service_url.rstrip("/")),
+        ("escalation", settings.escalation_service_url.rstrip("/")),
+    )
     request_id = getattr(request.state, "request_id", None)
     forward_headers = {"authorization": request.headers.get("authorization", "")}
     if request_id:
@@ -221,20 +235,20 @@ async def aggregate_audit_events(
     results = await asyncio.gather(
         *(
             request.app.state.http.get(
-                f"http://{service}:8000/audit",
+                f"{base_url}/audit",
                 params={"limit": limit},
                 headers=forward_headers,
             )
-            for service in services
+            for _, base_url in services
         ),
         return_exceptions=True,
     )
 
     events: list[dict] = []
     degraded: list[str] = []
-    for service, service_response in zip(services, results, strict=True):
+    for (service_name, _), service_response in zip(services, results, strict=True):
         if isinstance(service_response, BaseException):
-            degraded.append(service.removesuffix("-service"))
+            degraded.append(service_name)
             continue
         if service_response.status_code in {401, 403}:
             return Response(
@@ -243,10 +257,10 @@ async def aggregate_audit_events(
                 media_type=service_response.headers.get("content-type"),
             )
         if service_response.status_code != 200:
-            degraded.append(service.removesuffix("-service"))
+            degraded.append(service_name)
             continue
         events.extend(
-            {**event, "service": service.removesuffix("-service")}
+            {**event, "service": service_name}
             for event in service_response.json()
         )
     if len(degraded) == len(services):
@@ -268,25 +282,25 @@ async def health() -> dict[str, str]:
 @app.get("/ready", tags=["operations"])
 async def readiness(request: Request) -> dict[str, str]:
     services = (
-        "auth-service",
-        "users-service",
-        "incidents-service",
-        "escalation-service",
-        "notifications-service",
+        ("auth-service", settings.auth_service_url.rstrip("/")),
+        ("users-service", settings.users_service_url.rstrip("/")),
+        ("incidents-service", settings.incidents_service_url.rstrip("/")),
+        ("escalation-service", settings.escalation_service_url.rstrip("/")),
+        ("notifications-service", settings.notifications_service_url.rstrip("/")),
     )
     results = await asyncio.gather(
         *(
             request.app.state.http.get(
-                f"http://{service}:8000/health",
+                f"{base_url}/health",
                 timeout=3.0,
             )
-            for service in services
+            for _, base_url in services
         ),
         return_exceptions=True,
     )
     unavailable = [
-        service
-        for service, result in zip(services, results, strict=True)
+        service_name
+        for (service_name, _), result in zip(services, results, strict=True)
         if isinstance(result, BaseException) or result.status_code != 200
     ]
     if unavailable:
@@ -376,7 +390,7 @@ async def websocket_proxy(websocket: WebSocket, email: str) -> None:
         await websocket.close(code=1008, reason="Invalid access token")
         return
 
-    upstream_url = f"ws://notifications-service:8000/ws-notifications/{email}"
+    upstream_url = f"{settings.notifications_ws_url.rstrip('/')}/ws-notifications/{email}"
     try:
         async with websockets.connect(
             f"{upstream_url}?token={token}",

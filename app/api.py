@@ -925,7 +925,19 @@ async def create_team(
         require_roles("SUPER_ADMIN", "ADMIN", "DEPARTMENT_HEAD")
     ),
 ) -> Team:
-    team = Team(name=request.name, description=request.description)
+    department = request.department
+    if actor["role"] == "DEPARTMENT_HEAD":
+        department = actor.get("department")
+        if not department:
+            raise HTTPException(
+                status_code=403,
+                detail="Your account must belong to a department to create teams",
+            )
+    team = Team(
+        name=request.name,
+        description=request.description,
+        department=department,
+    )
     session.add(team)
     try:
         await session.flush()
@@ -943,18 +955,25 @@ async def create_team(
 
 @teams_router.get("/getAllTeams", response_model=list[TeamResponse])
 async def list_teams(
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     session: AsyncSession = Depends(get_db),
     actor: dict[str, str] = Depends(get_current_user),
 ) -> list[Team]:
     query = select(Team)
-    if actor["role"] not in {"SUPER_ADMIN", "ADMIN", "DEPARTMENT_HEAD"}:
+    if actor["role"] == "DEPARTMENT_HEAD":
+        department = actor.get("department")
+        if not department:
+            return []
+        query = query.where(Team.department == department)
+    elif actor["role"] not in {"SUPER_ADMIN", "ADMIN"}:
         team_name = await current_team_name(session, actor)
         if not team_name:
             return []
         query = query.where(Team.name == team_name)
     return list(
         (
-            await session.scalars(query.order_by(Team.name))
+            await session.scalars(query.order_by(Team.name).limit(limit).offset(offset))
         ).all()
     )
 
@@ -968,8 +987,12 @@ async def get_team(
     team = await session.get(Team, team_id)
     if team is None:
         raise HTTPException(status_code=404, detail="Team not found")
-    if (
-        actor["role"] not in {"SUPER_ADMIN", "ADMIN", "DEPARTMENT_HEAD"}
+    if actor["role"] == "DEPARTMENT_HEAD":
+        department = actor.get("department")
+        if not department or team.department != department:
+            raise HTTPException(status_code=404, detail="Team not found")
+    elif (
+        actor["role"] not in {"SUPER_ADMIN", "ADMIN"}
         and team.name != await current_team_name(session, actor)
     ):
         raise HTTPException(status_code=404, detail="Team not found")
@@ -992,10 +1015,21 @@ async def update_team(
         raise HTTPException(status_code=404, detail="Team not found")
     if actor["role"] == "TEAM_MANAGER" and team.name != actor.get("team_name"):
         raise HTTPException(status_code=403, detail="You may only manage your team")
+    if actor["role"] == "DEPARTMENT_HEAD":
+        department = actor.get("department")
+        if not department or team.department != department:
+            raise HTTPException(
+                status_code=403,
+                detail="You may only manage teams in your department",
+            )
 
     previous_name = team.name
     team.name = request.name
     team.description = request.description
+    if actor["role"] == "DEPARTMENT_HEAD":
+        team.department = actor["department"]
+    elif request.department is not None:
+        team.department = request.department
     try:
         if previous_name != team.name:
             for table_ref in (
@@ -1038,6 +1072,13 @@ async def delete_team(
     team = await session.get(Team, team_id, with_for_update=True)
     if team is None:
         raise HTTPException(status_code=404, detail="Team not found")
+    if actor["role"] == "DEPARTMENT_HEAD":
+        department = actor.get("department")
+        if not department or team.department != department:
+            raise HTTPException(
+                status_code=403,
+                detail="You may only delete teams in your department",
+            )
 
     if await session.scalar(
         select(EngineerProfile).where(EngineerProfile.team_id == team.id).limit(1)
@@ -1678,6 +1719,8 @@ async def create_escalation_policy(
     response_model=list[EscalationPolicyResponse],
 )
 async def list_escalation_policies(
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     session: AsyncSession = Depends(get_db),
     actor: dict[str, str] = Depends(get_current_user),
 ) -> list[EscalationPolicy]:
@@ -1687,13 +1730,23 @@ async def list_escalation_policies(
         if not team_name:
             return []
         query = query.where(EscalationPolicy.team_name == team_name)
-    return list(
+    policies = list(
         (
             await session.scalars(
-                query.order_by(EscalationPolicy.service_name)
+                query.order_by(EscalationPolicy.service_name).limit(limit).offset(offset)
             )
         ).all()
     )
+    if actor["role"] == "DEPARTMENT_HEAD":
+        department = actor.get("department")
+        if not department:
+            return []
+        return [
+            policy
+            for policy in policies
+            if await team_is_in_department(session, policy.team_name, department)
+        ]
+    return policies
 
 
 @escalation_router.get(
@@ -1712,8 +1765,13 @@ async def get_escalation_policy(
     )
     if policy is None:
         raise HTTPException(status_code=404, detail="Escalation policy not found")
-    if (
-        actor["role"] not in {"SUPER_ADMIN", "ADMIN", "DEPARTMENT_HEAD"}
+    if actor["role"] == "DEPARTMENT_HEAD":
+        if not await team_is_in_department(
+            session, policy.team_name, actor.get("department")
+        ):
+            raise HTTPException(status_code=404, detail="Escalation policy not found")
+    elif (
+        actor["role"] not in {"SUPER_ADMIN", "ADMIN"}
         and policy.team_name != actor.get("team_name")
     ):
         raise HTTPException(status_code=404, detail="Escalation policy not found")
@@ -1766,6 +1824,8 @@ async def create_on_call_schedule(
 
 @escalation_router.get("/on-call", response_model=list[OnCallResponse])
 async def list_current_on_call(
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     session: AsyncSession = Depends(get_db),
     actor: dict[str, str] = Depends(get_current_user),
 ) -> list[OnCallSchedule]:
@@ -1779,13 +1839,23 @@ async def list_current_on_call(
         if not team_name:
             return []
         query = query.where(OnCallSchedule.team_name == team_name)
-    return list(
+    schedules = list(
         (
             await session.scalars(
-                query.order_by(OnCallSchedule.team_name)
+                query.order_by(OnCallSchedule.team_name).limit(limit).offset(offset)
             )
         ).all()
     )
+    if actor["role"] == "DEPARTMENT_HEAD":
+        department = actor.get("department")
+        if not department:
+            return []
+        return [
+            schedule
+            for schedule in schedules
+            if await team_is_in_department(session, schedule.team_name, department)
+        ]
+    return schedules
 
 
 @escalation_router.get("/on-call/{team_name}", response_model=OnCallResponse)
@@ -1794,8 +1864,13 @@ async def get_current_on_call(
     session: AsyncSession = Depends(get_db),
     actor: dict[str, str] = Depends(get_current_user),
 ) -> OnCallSchedule:
-    if (
-        actor["role"] not in {"SUPER_ADMIN", "ADMIN", "DEPARTMENT_HEAD"}
+    if actor["role"] == "DEPARTMENT_HEAD":
+        if not await team_is_in_department(
+            session, team_name, actor.get("department")
+        ):
+            raise HTTPException(status_code=404, detail="On-call schedule not found")
+    elif (
+        actor["role"] not in {"SUPER_ADMIN", "ADMIN"}
         and team_name != actor.get("team_name")
     ):
         raise HTTPException(status_code=404, detail="On-call schedule not found")

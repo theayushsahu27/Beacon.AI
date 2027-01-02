@@ -13,6 +13,7 @@ app = create_service_app(
         "user-deleted",
     ),
     schema_statements=(
+        'ALTER TABLE "users_service"."teams" ADD COLUMN IF NOT EXISTS department VARCHAR(120)',
         'ALTER TABLE "users_service"."engineer_profiles" ADD COLUMN IF NOT EXISTS employee_id VARCHAR(80)',
         'ALTER TABLE "users_service"."engineer_profiles" ADD COLUMN IF NOT EXISTS department VARCHAR(120)',
         'ALTER TABLE "users_service"."engineer_profiles" ADD COLUMN IF NOT EXISTS profile_photo TEXT',

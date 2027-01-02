@@ -270,6 +270,7 @@ export function AccessRequestsView({
                       <select
                         id={`user-role-${user.userId}`}
                         value={userRoles[user.userId] ?? user.role}
+                        disabled={!roles.includes(user.role)}
                         onChange={(event) =>
                           setUserRoles((current) => ({
                             ...current,
@@ -277,6 +278,11 @@ export function AccessRequestsView({
                           }))
                         }
                       >
+                        {!roles.includes(user.role) && (
+                          <option value={user.role}>
+                            {user.role.replaceAll("_", " ")}
+                          </option>
+                        )}
                         {roles.map((item) => (
                           <option value={item} key={item}>
                             {item.replaceAll("_", " ")}
